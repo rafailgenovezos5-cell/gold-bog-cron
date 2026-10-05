@@ -1,4 +1,4 @@
-name: Check gold prices every minute
+name: Check gold prices every 15 minutes
 
 # GitHub throttles/skips short "*/5" schedules, so we trigger hourly (which it
 # honours far more reliably) and poll every 5 minutes from inside the job.
@@ -36,7 +36,7 @@ jobs:
     # 5h50m of polling plus headroom, just under the 6h hosted-runner ceiling.
     timeout-minutes: 355
     steps:
-      - name: Poll /api/cron-check every minute
+      - name: Poll /api/cron-check every 15 minutes
         env:
           CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
         run: |
@@ -48,10 +48,11 @@ jobs:
           fi
 
           ENDPOINT="https://xrysi-lira-live.vercel.app/api/cron-check"
-          # One ping a minute, measured from the START of each ping so a slow
+          # One ping every 15 minutes (was every minute until 5/10/2026 — store sites
+          # such as ORAGOLD and Doldouris started blocking us with HTTP 403), measured from the START of each ping so a slow
           # scrape doesn't stretch the cadence => ~345 minutes of coverage.
-          PINGS=345
-          INTERVAL=60
+          PINGS=23
+          INTERVAL=900
           failures=0
 
           for i in $(seq 1 "$PINGS"); do
